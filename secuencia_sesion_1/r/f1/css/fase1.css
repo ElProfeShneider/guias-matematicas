@@ -7,7 +7,7 @@
   --accent: #1769aa;
   --accent-dark: #0f4f84;
   --soft: #e8f2f8;
-  --focus: #f1a208;
+  --focus: #b45f00;
   --success: #176b4d;
   --shadow: 0 12px 34px rgba(15, 48, 74, 0.12);
   font-family: Arial, Helvetica, sans-serif;
@@ -74,7 +74,7 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.18; }
 }
 .viewer.is-unlocked { cursor: grab; }
 .viewer.is-unlocked:active { cursor: grabbing; }
-.viewer:focus-visible { box-shadow: inset 0 0 0 4px var(--focus); }
+.viewer:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
 .viewer canvas { display: block; width: 100%; height: 100%; }
 
 .loading, .locked-layer {
@@ -138,6 +138,7 @@ h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.18; }
 .button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .button:disabled { opacity: .48; cursor: not-allowed; }
 .button--secondary { color: var(--accent-dark); background: var(--soft); }
+.button--secondary:hover:not(:disabled) { background: #d9eaf4; }
 
 .closing-prompt { margin: 0 24px 22px; padding: 10px 14px; border-radius: 8px; background: #fff6da; font-weight: 700; }
 .diagnostics { margin: 0 20px 22px; padding: 16px; border-radius: 12px; border: 1px dashed #9ab1c0; background: #f8fbfd; }

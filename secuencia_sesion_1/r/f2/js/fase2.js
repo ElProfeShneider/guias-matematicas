@@ -373,7 +373,7 @@ function showAnalyze() {
   disposeCurrent();
   galleryView.hidden = true;
   analyzeView.hidden = false;
-  setPhaseInstructionF2('Comparen las dos vistas. En la guía, marquen a Laura, Diego o Sara y escriban por qué. Después, pulsen «Comprobar».');
+  setPhaseInstructionF2('Comparen las dos vistas. En la guía, marquen a Laura, Diego o Sara y escriban por qué. Después, pulsen "Comprobar".');
   document.getElementById('progress-label').textContent = 'Parte B · M4';
   document.getElementById('attempt-label').textContent = '';
   document.getElementById('progress-bar').style.width = '87.5%';
