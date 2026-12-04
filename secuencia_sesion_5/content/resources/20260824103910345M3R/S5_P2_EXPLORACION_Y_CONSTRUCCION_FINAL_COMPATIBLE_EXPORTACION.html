@@ -119,6 +119,9 @@ button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
   color:var(--texto-sec);
   font-size:.95rem;
   margin:8px 0 12px;
+  background:var(--suave);
+  border-radius:8px;
+  padding:4px 10px;
 }
 .foco{
   border:1px solid var(--borde);
@@ -272,7 +275,7 @@ button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
       <article class="modelo">
         <h3>Modelo A</h3>
         <canvas id="modeloA2" class="visor" tabindex="0"
-          aria-label="Modelo A tridimensional. Arrastra para girarlo."></canvas>
+          aria-label="Modelo A tridimensional. Arrastra para girarlo. Si usas teclado, utiliza las flechas."></canvas>
         <div class="controles">
           <button type="button" class="secundario" data-reset="modeloA2">Volver a la vista inicial</button>
         </div>
@@ -280,7 +283,7 @@ button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
       <article class="modelo">
         <h3>Modelo B</h3>
         <canvas id="modeloB2" class="visor" tabindex="0"
-          aria-label="Modelo B tridimensional. Arrastra para girarlo."></canvas>
+          aria-label="Modelo B tridimensional. Arrastra para girarlo. Si usas teclado, utiliza las flechas."></canvas>
         <div class="controles">
           <button type="button" class="secundario" data-reset="modeloB2">Volver a la vista inicial</button>
         </div>
@@ -304,7 +307,7 @@ button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
       <article class="familia">
         <h3>Modelo A · Prisma</h3>
         <canvas id="modeloAFinal" class="visor" tabindex="0"
-          aria-label="Prisma con sus bases señaladas. Arrastra para girarlo."></canvas>
+          aria-label="Prisma con sus bases señaladas. Arrastra para girarlo. Si usas teclado, utiliza las flechas."></canvas>
         <div class="controles">
           <button type="button" class="secundario" data-reset="modeloAFinal">Volver a la vista inicial</button>
         </div>
@@ -315,7 +318,7 @@ button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
       <article class="familia">
         <h3>Modelo B · Pirámide</h3>
         <canvas id="modeloBFinal" class="visor" tabindex="0"
-          aria-label="Pirámide con su base señalada. Arrastra para girarla."></canvas>
+          aria-label="Pirámide con su base señalada. Arrastra para girarla. Si usas teclado, utiliza las flechas."></canvas>
         <div class="controles">
           <button type="button" class="secundario" data-reset="modeloBFinal">Volver a la vista inicial</button>
         </div>
@@ -443,11 +446,12 @@ button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
     let lastX=0,lastY=0;
 
     function resize(){
-      const rect=canvas.getBoundingClientRect();
       const dpr=Math.min(window.devicePixelRatio||1,2);
-      canvas.width=Math.max(320,Math.round(rect.width*dpr));
-      canvas.height=Math.max(220,Math.round(rect.height*dpr));
-      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const w=canvas.clientWidth,h=canvas.clientHeight;
+      if(w<1||h<1)return;
+      canvas.width=Math.max(1,Math.round(w*dpr));
+      canvas.height=Math.max(1,Math.round(h*dpr));
+      ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
       draw();
     }
 
@@ -783,6 +787,43 @@ button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
     reajustarDespuesDelCambio();
   }
 
+})();
+
+/* Recuperación localizada del foco */
+(function(){
+  "use strict";
+  const t={
+    micro:document.getElementById("micro-revisa"),
+    comp:document.getElementById("micro-comprueba"),
+    trans:document.getElementById("transicion")
+  };
+  Object.keys(t).forEach(function(k){if(t[k])t[k].setAttribute("tabindex","-1")});
+
+  function visible(el){
+    try{
+      const fe=window.frameElement;
+      if(!fe)return true;
+      const f=fe.getBoundingClientRect(),r=el.getBoundingClientRect(),vh=window.parent.innerHeight;
+      return f.top+r.top>=56&&f.top+r.bottom<=vh;
+    }catch(_){return true}
+  }
+  function refocus(el,from){
+    if(!el||!document.hasFocus())return;
+    const a=document.activeElement;
+    if(a&&a!==from&&a!==document.body&&a!==document.documentElement)return;
+    try{el.focus({preventScroll:true})}catch(_){el.focus()}
+    if(!visible(el)){try{el.scrollIntoView({block:"center",inline:"nearest"})}catch(_){}}
+  }
+  document.addEventListener("click",function(e){
+    const b=e.target.closest&&e.target.closest("button");
+    if(!b||document.activeElement!==b)return;
+    if(b.id==="siguienteFoco"&&b.textContent.trim()==="Ya observamos")setTimeout(function(){refocus(t.micro,b)},0);
+    else if(b.id==="comprobar")setTimeout(function(){refocus(t.comp,b)},0);
+    else if(b.id==="terminarRevision")setTimeout(function(){refocus(t.trans,b)},0);
+    else if(b.id==="anteriorFoco")setTimeout(function(){
+      if(b.classList.contains("oculto"))refocus(document.getElementById("siguienteFoco"),b);
+    },0);
+  },true);
 })();
 </script>
 </body>

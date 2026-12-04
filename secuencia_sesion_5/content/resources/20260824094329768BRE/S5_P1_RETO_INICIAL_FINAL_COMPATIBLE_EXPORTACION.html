@@ -103,6 +103,9 @@ button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
   color:var(--texto-sec);
   font-size:.95rem;
   margin:8px 0 13px;
+  background:var(--suave);
+  border-radius:8px;
+  padding:4px 10px;
 }
 .antes-informe{
   border:1px solid var(--borde);
@@ -142,7 +145,7 @@ button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
   background:var(--azul-profundo);
   color:#fff;
   font-weight:700;
-  min-width:230px;
+  min-width:min(230px,100%);
 }
 .principal:hover{background:#083654}
 .principal:disabled{
@@ -615,6 +618,36 @@ button:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
     reajustarDespuesDelCambio();
   }
 
+})();
+
+/* Recuperación localizada del foco */
+(function(){
+  "use strict";
+  const informe=document.getElementById("informe-title");
+  const trans=document.getElementById("transicion");
+  [informe,trans].forEach(function(el){if(el)el.setAttribute("tabindex","-1")});
+
+  function visible(el){
+    try{
+      const fe=window.frameElement;
+      if(!fe)return true;
+      const f=fe.getBoundingClientRect(),r=el.getBoundingClientRect(),vh=window.parent.innerHeight;
+      return f.top+r.top>=56&&f.top+r.bottom<=vh;
+    }catch(_){return true}
+  }
+  function refocus(el,from){
+    if(!el||!document.hasFocus())return;
+    const a=document.activeElement;
+    if(a&&a!==from&&a!==document.body&&a!==document.documentElement)return;
+    try{el.focus({preventScroll:true})}catch(_){el.focus()}
+    if(!visible(el)){try{el.scrollIntoView({block:"center",inline:"nearest"})}catch(_){}}
+  }
+  document.addEventListener("click",function(e){
+    const b=e.target.closest&&e.target.closest("button");
+    if(!b||document.activeElement!==b)return;
+    if(b.id==="verInforme")setTimeout(function(){refocus(informe,b)},0);
+    else if(b.id==="registrado")setTimeout(function(){refocus(trans,b)},0);
+  },true);
 })();
 </script>
 </body>

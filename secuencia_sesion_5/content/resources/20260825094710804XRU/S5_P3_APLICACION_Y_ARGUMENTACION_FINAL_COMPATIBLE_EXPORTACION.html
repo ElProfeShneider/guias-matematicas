@@ -214,6 +214,11 @@ function centroid(points,ids){
   ids.forEach(i=>{x+=points[i].x;y+=points[i].y;z+=points[i].z});
   return V(x/ids.length,y/ids.length,z/ids.length);
 }
+function incidentes(geo,ids){
+  const r=[];
+  geo.faces.forEach((f,i)=>{if(ids.every(v=>f.includes(v)))r.push(i)});
+  return r;
+}
 function edgeMid(points,a,b){
   return V((points[a].x+points[b].x)/2,(points[a].y+points[b].y)/2,(points[a].z+points[b].z)/2);
 }
@@ -232,9 +237,11 @@ function viewer(canvasId,geo,initial,opts={}){
     const r=canvas.getBoundingClientRect();
     if(r.width<10||r.height<10)return;
     const dpr=Math.min(window.devicePixelRatio||1,2);
-    canvas.width=Math.round(r.width*dpr);
-    canvas.height=Math.round(r.height*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const cw=canvas.clientWidth,ch=canvas.clientHeight;
+    if(cw<1||ch<1)return;
+    canvas.width=Math.max(1,Math.round(cw*dpr));
+    canvas.height=Math.max(1,Math.round(ch*dpr));
+    ctx.setTransform(canvas.width/cw,0,0,canvas.height/ch,0,0);
     draw();
   }
 
@@ -307,6 +314,8 @@ function viewer(canvasId,geo,initial,opts={}){
         if(Number.isInteger(m.faceIndex)){
           const n=normal(geo.points,geo.faces[m.faceIndex],rx,ry,rz);
           show=n.z>-0.015;
+        }else if(Array.isArray(m.faceIndices)){
+          show=m.faceIndices.some(i=>normal(geo.points,geo.faces[i],rx,ry,rz).z>-0.015);
         }
         if(!show)return;
         const p=project(m.pos,w,h,scale);
@@ -372,8 +381,8 @@ const CASOS=[
         markers:[
           {label:"A",pos:centroid(geo.points,geo.faces[0]),faceIndex:0},
           {label:"B",pos:centroid(geo.points,geo.faces[3]),faceIndex:3},
-          {label:"C",pos:edgeMid(geo.points,1,6)},
-          {label:"D",pos:geo.points[6]}
+          {label:"C",pos:edgeMid(geo.points,1,6),faceIndices:incidentes(geo,[1,6])},
+          {label:"D",pos:geo.points[6],faceIndices:incidentes(geo,[6])}
         ]
       };
     },
@@ -587,6 +596,49 @@ renderCaso();
     reajustarDespuesDelCambio();
   }
 
+})();
+
+/* Recuperación localizada del foco */
+(function(){
+  "use strict";
+  const zona=document.getElementById("experiencia");
+
+  function visible(el){
+    try{
+      const fe=window.frameElement;
+      if(!fe)return true;
+      const f=fe.getBoundingClientRect(),r=el.getBoundingClientRect(),vh=window.parent.innerHeight;
+      return f.top+r.top>=56&&f.top+r.bottom<=vh;
+    }catch(_){return true}
+  }
+  function refocus(el,from){
+    if(!el||!document.hasFocus())return;
+    const a=document.activeElement;
+    if(a&&a!==from&&a!==document.body&&a!==document.documentElement)return;
+    try{el.focus({preventScroll:true})}catch(_){el.focus()}
+    if(!visible(el)){try{el.scrollIntoView({block:"center",inline:"nearest"})}catch(_){}}
+  }
+  function prepara(){
+    ["revision","neutral"].forEach(function(id){const el=document.getElementById(id);if(el)el.setAttribute("tabindex","-1")});
+    const ct=document.querySelector("#casoZona .caso-titulo");if(ct)ct.setAttribute("tabindex","-1");
+    const h=document.querySelector("#neutral h2");if(h)h.setAttribute("tabindex","-1");
+  }
+  prepara();
+  new MutationObserver(prepara).observe(zona,{childList:true,subtree:true});
+  document.addEventListener("click",function(e){
+    const b=e.target.closest&&e.target.closest("button");
+    if(!b||document.activeElement!==b)return;
+    const id=b.id;
+    setTimeout(function(){
+      if(id==="registro")refocus(document.getElementById("revision"),b);
+      else if(id==="comprobarCaso")refocus(document.getElementById("revision"),b);
+      else if(id==="continuarCaso"){
+        const n=document.getElementById("neutral");
+        if(n&&!n.classList.contains("oculto"))refocus(n.querySelector("h2"),b);
+        else refocus(document.querySelector("#casoZona .caso-titulo"),b);
+      }
+    },0);
+  },true);
 })();
 </script>
 </body>
