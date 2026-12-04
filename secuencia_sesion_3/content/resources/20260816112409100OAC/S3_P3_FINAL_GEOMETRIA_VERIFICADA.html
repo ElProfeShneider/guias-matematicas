@@ -97,7 +97,7 @@ button{
 }
 button:hover{background:var(--suave)}
 button:focus-visible{
-  outline:3px solid rgba(15,95,155,.28);
+  outline:3px solid #0f5f9b;
   outline-offset:2px;
 }
 .primary{
@@ -195,6 +195,7 @@ button:focus-visible{
   position:relative;
   z-index:2;
   display:grid;
+  grid-template-columns:minmax(0,1fr);
   gap:14px;
 }
 .level{
@@ -242,7 +243,7 @@ button:focus-visible{
   box-shadow:0 0 0 3px rgba(15,95,155,.18);
 }
 .node.family:focus-visible{
-  outline:3px solid rgba(15,95,155,.28);
+  outline:3px solid #0f5f9b;
   outline-offset:2px;
 }
 .sep{
@@ -368,7 +369,7 @@ button:focus-visible{
 }
 .feedback{
   flex:1;
-  min-width:260px;
+  min-width:min(260px,100%);
   min-height:43px;
   display:flex;
   align-items:center;
@@ -494,7 +495,7 @@ button:focus-visible{
   outline:none;
   touch-action:none;
 }
-.viewer:focus{box-shadow:inset 0 0 0 3px rgba(15,95,155,.22)}
+.viewer:focus-visible{outline:3px solid #0f5f9b;outline-offset:-3px}
 .viewer canvas{display:block;width:100%;height:100%;touch-action:none}
 .viewer-help{
   position:absolute;
@@ -540,6 +541,19 @@ button:focus-visible{
   .inspect-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .viewer{height:300px}
 }
+@media(max-width:290px){
+  .workspace{margin-left:6px;margin-right:6px}
+  .map-wrap{padding-left:6px;padding-right:6px}
+  .inspect-grid{margin-left:6px;margin-right:6px}
+  .intro,.observe-note{margin-left:6px;margin-right:6px}
+  .route-row{padding-left:6px;padding-right:6px}
+  .phase{white-space:normal}
+}
+@media(max-width:270px){
+  .topbar,.viewer-title,.connections-title,.route-row{flex-wrap:wrap}
+  .level-2,.level-3,.body-grid,.inspect-grid{grid-template-columns:minmax(0,1fr)}
+}
+
 
 </style>
 </head>
@@ -592,7 +606,7 @@ button:focus-visible{
     <div class="intro">
       Ahora construyan el Mapa de relaciones en la guía usando las propiedades que comprobaron en las matrices.
       <ol>
-        <li>Todavía no completen «Decisión final» ni «Comparación con la primera decisión» en la guía.</li>
+        <li>Todavía no completen “Decisión final” ni “Comparación con la primera decisión” en la guía.</li>
         <li>Cuando terminen el mapa, esperen la indicación del docente.</li>
         <li>Después, seleccionen “Abrir comprobación”.</li>
       </ol>
@@ -978,7 +992,7 @@ function createCanvasEngine(container,model){
 
   function render(){
     const rect=container.getBoundingClientRect();
-    const cw=Math.max(240,rect.width);
+    const cw=rect.width||240;
     const ch=Math.max(220,rect.height);
     const tw=Math.round(cw*dpr),th=Math.round(ch*dpr);
     if(canvas.width!==tw||canvas.height!==th){
@@ -1317,7 +1331,7 @@ checkMap.addEventListener("click",function(){
 
   if(isExact){
     setFeedback(
-      "El mapa es correcto. Completen ahora «Decisión final» y «Comparación con la primera decisión» en la guía.",
+      "El mapa es correcto. Completen ahora “Decisión final” y “Comparación con la primera decisión” en la guía.",
       "success"
     );
   }else if(wrong.length===0 && missing.length>0){

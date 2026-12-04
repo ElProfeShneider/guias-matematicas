@@ -110,7 +110,7 @@ body{padding:8px}
   box-shadow:0 0 0 3px rgba(15,95,155,.15);
 }
 .body-card:focus-visible{
-  outline:3px solid rgba(15,95,155,.28);
+  outline:3px solid #0f5f9b;
   outline-offset:2px;
 }
 .thumb{
@@ -159,8 +159,9 @@ body{padding:8px}
   outline:none;
   touch-action:none;
 }
-.viewer:focus{
-  box-shadow:inset 0 0 0 3px rgba(15,95,155,.22);
+.viewer:focus-visible{
+  outline:3px solid #0f5f9b;
+  outline-offset:-3px;
 }
 .viewer canvas{
   display:block;
@@ -214,7 +215,7 @@ button{
 }
 button:hover{background:var(--suave)}
 button:focus-visible{
-  outline:3px solid rgba(15,95,155,.28);
+  outline:3px solid #0f5f9b;
   outline-offset:2px;
 }
 .arrow{
@@ -351,7 +352,7 @@ button:focus-visible{
   font:11pt Arial,Helvetica,sans-serif;
 }
 .check-row select:focus{
-  outline:3px solid rgba(15,95,155,.22);
+  outline:3px solid #0f5f9b;
   outline-offset:1px;
 }
 .check-row select[aria-invalid="true"]{
@@ -449,7 +450,7 @@ button:focus-visible{
   <!-- PANTALLA 1 -->
   <section class="screen active" data-screen="0">
     <div class="instruction">
-      Revisen los seis cuerpos. Completen «1. Primer filtro» en la guía. Después, seleccionen “Siguiente: compara A y B”.
+      Revisen los seis cuerpos. Completen “1. Primer filtro” en la guía. Después, seleccionen “Siguiente: compara A y B”.
     </div>
     <div class="note">
       <strong>Fíjense en:</strong> superficies curvas · bases · vértices.
@@ -503,7 +504,7 @@ button:focus-visible{
   <!-- PANTALLA 2 -->
   <section class="screen" data-screen="1">
     <div class="instruction">
-      Giren los cuerpos A y B. Completen «2. Compara A y B» en la guía. Después, seleccionen “Siguiente: compara B y D”.
+      Giren los cuerpos A y B. Completen “2. Compara A y B” en la guía. Después, seleccionen “Siguiente: compara B y D”.
     </div>
     <div class="note">
       <strong>Fíjense en:</strong> superficies planas · caras opuestas · forma de las caras. Todavía no clasifiquen los cuerpos.
@@ -537,7 +538,7 @@ button:focus-visible{
   <!-- PANTALLA 3 -->
   <section class="screen" data-screen="2">
     <div class="instruction">
-      Giren los cuerpos B y D. Completen «3. Compara B y D» en la guía. Después, seleccionen “Siguiente: compara C y E”.
+      Giren los cuerpos B y D. Completen “3. Compara B y D” en la guía. Después, seleccionen “Siguiente: compara C y E”.
     </div>
     <div class="note">
       <strong>Fíjense en:</strong> bases · forma de las bases · parte lateral.
@@ -571,7 +572,7 @@ button:focus-visible{
   <!-- PANTALLA 4 -->
   <section class="screen" data-screen="3">
     <div class="instruction">
-      Giren los cuerpos C y E. Completen «4. Compara C y E» en la guía.
+      Giren los cuerpos C y E. Completen “4. Compara C y E” en la guía.
     </div>
     <div class="note">
       <strong>Fíjense en:</strong> número de bases · vértice · parte lateral.
@@ -599,7 +600,7 @@ button:focus-visible{
       Al terminar, piensen: ¿qué propiedades sirven para diferenciar unas familias de otras? No escriban.
     </div>
     <div class="note">
-      Esperen la indicación del docente antes de seleccionar «Continuar».
+      Esperen la indicación del docente antes de seleccionar “Continuar”.
     </div>
 
     <div class="nav">
@@ -688,7 +689,7 @@ button:focus-visible{
     </section>
 
     <div class="note">
-      Cuando el docente lo indique, abran «Aplica y comprueba» en el menú del recurso digital.
+      Cuando el docente lo indique, abran “Aplica y comprueba” en el menú del recurso digital.
     </div>
 
     <div class="nav">
@@ -1001,7 +1002,7 @@ function createCanvasEngine(container,model){
 
   function render(){
     const rect=container.getBoundingClientRect();
-    const cw=Math.max(240,rect.width);
+    const cw=rect.width||240;
     const ch=Math.max(220,rect.height);
     const tw=Math.round(cw*dpr),th=Math.round(ch*dpr);
 
@@ -1174,7 +1175,8 @@ document.querySelectorAll(".thumb").forEach(c=>drawThumb(c,c.dataset.thumb));
    ========================================================= */
 function initSingleFilter(){
   const container=document.getElementById("singleViewer");
-  let engine=createViewer(container,"cube");
+  const current=document.querySelector(".body-card.selected");
+  let engine=createViewer(container,current?current.dataset.model:"cube");
   attachControls(container,engine);
 
   const title=document.getElementById("singleViewerTitle");
@@ -1247,7 +1249,8 @@ const concepts={
 
 function initFormal(){
   const container=document.getElementById("formalViewer");
-  const engine=createViewer(container,"cube");
+  const activeConcept=document.querySelector(".concept-btn.active");
+  const engine=createViewer(container,activeConcept&&concepts[activeConcept.dataset.concept]?concepts[activeConcept.dataset.concept].model:"cube");
   attachControls(container,engine);
 
   const name=document.getElementById("conceptName");
