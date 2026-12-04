@@ -75,6 +75,8 @@ html.cyl-mode #stateCyl .cyl-grid{flex:none}
 /* Cierre */
 .close-box{padding:14px;border:1px solid var(--border);border-radius:10px;background:#fff}.close-box p{margin:7px 0;line-height:1.45}.qline{padding:9px 11px;background:var(--blue-soft);border-left:4px solid var(--blue);border-radius:7px}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:560px){.prism-label{font-size:.72px;stroke-width:.16px}.pyr-label{font-size:1.05px;stroke-width:.25px}.pyr-small{font-size:.70px;stroke-width:.16px}.panel-title{font-size:.9px}.fallback-label{font-size:32px}.sphere-concl{display:none}#sphereStage .sphere,#sphereStage .sphere-curve{transform-origin:480px 145px;transform:scale(2)}}
+@media(max-width:420px){#sphereStage .sphere,#sphereStage .sphere-curve{transform:scale(3)}}
 @media(max-width:820px){.activity{padding:6px}.shell{padding:8px}.instruction{font-size:15px}.sphere-concl,.cyl-concl{font-size:15px}.cyl-grid{gap:8px}.cyl-instruction{height:auto}.fallback[open] .fallback-body{height:320px;min-height:320px}}
 </style>
 </head>
@@ -210,7 +212,7 @@ html.cyl-mode #stateCyl .cyl-grid{flex:none}
         <circle class="sphere" cx="480" cy="145" r="100"/>
         <ellipse class="sphere-curve" cx="480" cy="145" rx="100" ry="32"/>
         <ellipse class="sphere-curve" cx="480" cy="145" rx="36" ry="100"/>
-        <text id="sphereConcl" class="sphere-concl" x="480" y="302" opacity="0">No. La esfera no tiene un desarrollo plano exacto sin deformar su superficie.</text>
+        <text id="sphereConcl" class="sphere-concl" x="480" y="302" opacity="0" aria-hidden="true">No. La esfera no tiene un desarrollo plano exacto sin deformar su superficie.</text>
       </svg>
     </div>
     <div id="sphereFeedback" class="feedback" aria-live="polite"><p>En el cilindro, la superficie lateral puede extenderse en el plano como una región rectangular. En la esfera, no es posible extender toda la superficie en el plano sin deformarla.</p></div>
@@ -432,6 +434,43 @@ cylNext.onclick=()=>showState(3);
 
 /* ---------------- ESFERA ---------------- */
 const sph=document.getElementById("sphereConcl");document.getElementById("sphereCheck").onclick=()=>{sph.setAttribute("opacity","1");document.getElementById("sphereCheck").hidden=true;document.getElementById("sphereRepeat").hidden=false;document.getElementById("sphereNext").hidden=false;document.getElementById("sphereFeedback").classList.add("show");syncHostHeight()};document.getElementById("sphereRepeat").onclick=()=>{sph.setAttribute("opacity","0");document.getElementById("sphereFeedback").classList.remove("show");document.getElementById("sphereRepeat").hidden=true;document.getElementById("sphereNext").hidden=true;document.getElementById("sphereCheck").hidden=false};document.getElementById("sphereNext").onclick=()=>showState(4);
+/* Recuperación localizada del foco (M2) */
+(()=>{
+  const $=id=>document.getElementById(id);
+  const fbIds=["prismFeedback","pyrFeedback","cylFeedback","sphereFeedback"];
+  const instr=["#statePyr .instruction","#stateCyl .cyl-instruction","#stateSphere .instruction","#stateClose .close-box"];
+  fbIds.forEach(id=>$(id).setAttribute("tabindex","-1"));
+  instr.forEach(q=>document.querySelector(q).setAttribute("tabindex","-1"));
+  let pendingFb=null,pendingFrom=null;
+  function refocus(el,from){
+    if(!el||!document.hasFocus())return;
+    const a=document.activeElement;
+    if(a&&a!==from&&a!==document.body&&a!==document.documentElement)return;
+    try{el.focus({preventScroll:true})}catch(_){el.focus()}
+  }
+  const later=fn=>setTimeout(fn,0);
+  document.addEventListener("click",e=>{
+    const b=e.target.closest&&e.target.closest("button");
+    if(!b||document.activeElement!==b)return;
+    switch(b.id){
+      case "prismCheck":pendingFb=$("prismFeedback");pendingFrom=b;break;
+      case "pyrCheck":pendingFb=$("pyrFeedback");pendingFrom=b;break;
+      case "cylContinue":later(()=>refocus($("cylFeedback"),b));break;
+      case "sphereCheck":later(()=>refocus($("sphereFeedback"),b));break;
+      case "prismRepeat":later(()=>refocus($("prismCheck"),b));break;
+      case "pyrRepeat":later(()=>refocus($("pyrCheck"),b));break;
+      case "sphereRepeat":later(()=>refocus($("sphereCheck"),b));break;
+      case "prismNext":later(()=>refocus(document.querySelector(instr[0]),b));break;
+      case "pyrNext":later(()=>refocus(document.querySelector(instr[1]),b));break;
+      case "cylNext":later(()=>refocus(document.querySelector(instr[2]),b));break;
+      case "sphereNext":later(()=>refocus(document.querySelector(instr[3]),b));break;
+    }
+  },true);
+  const mo=new MutationObserver(()=>{
+    if(pendingFb&&pendingFb.classList.contains("show")){const t=pendingFb;pendingFb=null;refocus(t,pendingFrom)}
+  });
+  ["prismFeedback","pyrFeedback"].forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:["class"]}));
+})();
 showState(0);
 })();
 </script>
